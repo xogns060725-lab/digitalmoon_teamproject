@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI 에이전트 플랫폼 (수업용 모의)</title>
+<style>
+:root{--blue:#1a56db;--blue-d:#1747c4;--ink:#1c2230;--sub:#6b7385;--line:#e3e6ee;--bg:#eceff6;--green:#1b8a4b;--greenbg:#e2f4e9;--tag:#e6edfb}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{font-family:"Pretendard","Malgun Gothic","Apple SD Gothic Neo",sans-serif;color:var(--ink);background:var(--bg);font-size:16px;overflow:hidden}
+button{font-family:inherit;cursor:pointer}
+button:focus-visible,.drop:focus-visible{outline:3px solid #f5a623;outline-offset:2px}
+header{height:58px;background:linear-gradient(90deg,#1a4fd0,#1747c4);color:#fff;display:flex;align-items:center;padding:0 14px;gap:14px}
+.menu{width:36px;height:36px;border:0;border-radius:8px;background:rgba(255,255,255,.18);color:#fff;font-size:20px}
+.brand{font-weight:800;font-size:18px;display:flex;align-items:center;gap:8px}
+.brand i{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#fff;color:var(--blue);font-style:normal;font-size:13px;font-weight:900}
+.title{border-left:1px solid rgba(255,255,255,.4);padding-left:14px;font-weight:600;font-size:16px}
+.mock{margin-left:auto;background:#ffd23f;color:#3a2c00;font-weight:800;font-size:13px;padding:4px 12px;border-radius:99px}
+.avatar{width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.25);display:grid;place-items:center;font-size:15px}
+.shell{display:flex;height:calc(100% - 58px)}
+aside{width:244px;background:#fff;border-right:1px solid var(--line);padding:10px;display:flex;flex-direction:column;gap:2px;flex:none;transition:margin .2s}
+aside.hide{margin-left:-244px}
+.nav{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:0;background:none;padding:10px 12px;border-radius:9px;font-size:15px;color:var(--ink)}
+.nav:hover{background:#f2f4fa}
+.nav.on{background:#dfe9fc;color:var(--blue-d);font-weight:700}
+.sec{font-size:13px;color:var(--sub);margin:16px 12px 4px;font-weight:600}
+.note{margin-top:auto;font-size:12px;color:var(--sub);background:#f3f5fa;border-radius:10px;padding:10px;line-height:1.5}
+main{flex:1;min-width:0;padding:18px 28px;overflow:auto;display:flex;flex-direction:column;gap:12px;background:radial-gradient(circle at 20% 0,#f3f5fb,var(--bg))}
+h1{margin:0;font-size:26px}
+h2{margin:0;font-size:17px;display:flex;align-items:center;gap:8px}
+h2 small{font-weight:500;color:var(--sub);font-size:14px}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.card{background:#fff;border:2px solid transparent;border-radius:14px;padding:14px 16px;box-shadow:0 2px 8px rgba(30,45,90,.09);display:flex;flex-direction:column;gap:6px;transition:border-color .15s,box-shadow .15s}
+.card.sel{border-color:var(--blue);box-shadow:0 0 0 4px rgba(26,86,219,.15),0 2px 8px rgba(30,45,90,.09)}
+.ch{display:flex;align-items:center;gap:12px}
+.ic{width:42px;height:42px;border-radius:10px;display:grid;place-items:center;font-weight:800;font-size:19px;flex:none}
+.nm{font-weight:800;font-size:18px}
+.dp{font-size:13px;color:var(--sub);display:flex;gap:6px;align-items:center;margin-top:2px}
+.badge{background:var(--tag);color:#2a54b5;border-radius:5px;padding:1px 7px;font-size:12px;font-weight:700}
+.desc{font-size:14px;color:#566074;line-height:1.5;min-height:42px}
+.cf{display:flex;justify-content:space-between;align-items:center}
+.ok{background:var(--greenbg);color:var(--green);font-weight:700;font-size:13px;border-radius:6px;padding:3px 9px}
+.run{background:var(--blue);color:#fff;border:0;border-radius:8px;padding:8px 22px;font-weight:700;font-size:15px}
+.run:hover{background:var(--blue-d)}
+.card.sel .run{background:#0f8a4a}
+.work{flex:1;min-height:340px;display:grid;grid-template-columns:minmax(300px,2fr) 3fr;gap:14px}
+.panel{background:#fff;border-radius:14px;box-shadow:0 2px 8px rgba(30,45,90,.09);padding:16px 18px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.ph{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.reset{background:#fff;color:var(--blue);border:1.5px solid var(--blue);border-radius:8px;padding:6px 14px;font-weight:700;font-size:14px}
+.reset:disabled{opacity:.4;cursor:default}
+.drop{flex:1;min-height:150px;border:2.5px dashed #aab7d6;border-radius:12px;background:#f7f9fe;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;padding:12px;color:#44506a;font-size:16px;font-weight:600;cursor:pointer}
+.drop.over{background:#e1ebff;border-color:var(--blue)}
+.drop.off{opacity:.5;cursor:not-allowed}
+.drop span{font-size:13px;font-weight:400;color:var(--sub)}
+.prev{display:flex;gap:12px;align-items:center;width:100%}
+.prev img{width:96px;height:72px;object-fit:cover;border-radius:8px;border:1px solid var(--line)}
+.fn{font-size:14px;font-weight:700;word-break:break-all;text-align:left}
+.empty{flex:1;display:grid;place-items:center;color:var(--sub);text-align:center;border:1.5px dashed var(--line);border-radius:12px;font-size:15px;line-height:1.6}
+.rep-h{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.rep-h h3{margin:0;font-size:21px}
+.fake{background:#fff3cf;color:#6a4b00;border:1px solid #f0c75a;font-weight:800;font-size:13px;padding:3px 10px;border-radius:99px;white-space:nowrap}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{width:130px;background:#f4f6fb;color:#4a556c;font-weight:700}
+.steps{display:flex;gap:8px;align-items:stretch;flex-wrap:wrap}
+.st{flex:1;min-width:110px;background:var(--greenbg);color:#146b3a;border-radius:9px;padding:9px 10px;font-weight:700;font-size:14px;text-align:center}
+.st:not(:last-child)::after{content:"";}
+.arr{align-self:center;color:var(--sub);font-weight:800}
+.pair{display:grid;grid-template-columns:1fr 34px 1fr;gap:6px;align-items:center}
+.box{border-radius:10px;padding:10px 12px;font-size:15px;line-height:1.55}
+.box b{display:block;font-size:12px;margin-bottom:3px}
+.src{background:#fff6dd;border:1.5px solid #f0c75a}
+.out{background:#e6f5ec;border:1.5px solid #6cc190}
+.out div{display:flex;justify-content:space-between;gap:8px}
+.out strong{font-size:17px}
+.mid{text-align:center;font-size:22px;color:var(--blue);font-weight:900}
+.spin{width:34px;height:34px;border:4px solid #d4dcf0;border-top-color:var(--blue);border-radius:50%;animation:sp .7s linear infinite;margin:0 auto 8px}
+@keyframes sp{to{transform:rotate(360deg)}}
+@media (max-width:900px){.cards,.work{grid-template-columns:1fr}aside{display:none}}
+@media (prefers-reduced-motion:reduce){.spin{animation-duration:2s}}
+</style>
+</head>
+<body>
+<header>
+  <button class="menu" id="menuBtn" aria-label="메뉴 열고 닫기">☰</button>
+  <div class="brand"><i>S</i>신한투자증권</div>
+  <div class="title">AI 에이전트 플랫폼</div>
+  <div class="mock">수업용 모의 플랫폼</div>
+  <div class="avatar" aria-hidden="true">👤</div>
+</header>
+<div class="shell">
+  <aside id="side">
+    <button class="nav" id="homeBtn">🏠 홈</button>
+    <div class="sec">에이전트</div>
+    <button class="nav" data-nav="remit">송 단순 송금</button>
+    <button class="nav" data-nav="deriv">장 장외파생상품 계약서 처리</button>
+    <div class="note">수업용 모의 화면입니다. 모든 데이터는 가상이며, 이미지는 브라우저 안에서 미리보기로만 쓰이고 외부로 전송되지 않습니다.</div>
+  </aside>
+  <main>
+    <h1>안녕하세요</h1>
+    <h2>전체 에이전트 <small>2개</small></h2>
+    <div class="cards" id="cards"></div>
+    <div class="work">
+      <section class="panel" aria-label="자료 입력">
+        <div class="ph"><h2 id="inTitle">자료 입력</h2><button class="reset" id="resetBtn" disabled>다시 시연</button></div>
+        <div class="drop off" id="drop" tabindex="0" role="button" aria-label="자료 입력 상자"></div>
+        <input type="file" id="file" accept="image/*" hidden>
+      </section>
+      <section class="panel" aria-label="처리 결과" aria-live="polite" id="out"></section>
+    </div>
+  </main>
+</div>
+<script>
+(function(){
+var AG={
+ remit:{name:'단순 송금 Agent',ch:'송',color:'#e9f0ff',fg:'#1a56db',dept:'AX기획부',desc:'사전에 정의한 규칙에 따라 송금 요청을 처리합니다.'},
+ deriv:{name:'장외파생상품 계약서 처리 Agent',ch:'장',color:'#efe6ff',fg:'#7a3fe0',dept:'파생상품부',desc:'계약서 문구에서 거래 조건을 추출해 업무 시스템에 등록합니다.'}
+};
+var $=function(i){return document.getElementById(i)};
+var cur=null,token=0,timer=null,url=null,fname=null;
+
+function renderCards(){
+ $('cards').innerHTML=Object.keys(AG).map(function(k){var a=AG[k],s=cur===k;
+  return '<div class="card'+(s?' sel':'')+'"><div class="ch"><div class="ic" style="background:'+a.color+';color:'+a.fg+'">'+a.ch+'</div><div><div class="nm">'+a.name+'</div><div class="dp">'+a.dept+' <span class="badge">전사 공유</span></div></div></div><div class="desc">'+a.desc+'</div><div class="cf"><span class="ok">✓ 사용 가능</span><button class="run" data-pick="'+k+'" aria-pressed="'+s+'">'+(s?'선택됨 ✓':'선택')+'</button></div></div>';
+ }).join('');
+ document.querySelectorAll('[data-nav]').forEach(function(b){b.classList.toggle('on',b.dataset.nav===cur)});
+ $('homeBtn').classList.toggle('on',!cur);
+}
+function clearFile(){
+ token++;clearTimeout(timer);timer=null;
+ if(url){URL.revokeObjectURL(url);url=null}
+ fname=null;$('file').value='';
+}
+function renderDrop(){
+ var d=$('drop');
+ if(!cur){d.className='drop off';d.innerHTML='먼저 위에서 에이전트를 선택하세요';$('inTitle').textContent='자료 입력';return}
+ $('inTitle').textContent=AG[cur].name+' · 자료 입력';
+ if(url){d.className='drop';d.innerHTML='<div class="prev"><img alt="미리보기" src="'+url+'"><div class="fn">'+esc(fname)+'</div></div><span>다른 이미지를 놓거나 클릭해 바꿀 수 있습니다</span>'}
+ else{d.className='drop';d.innerHTML='이미지를 여기로 끌어다 놓으세요<span>또는 이 상자를 클릭해 파일 선택</span>'}
+}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function renderOut(state){
+ var o=$('out');
+ if(!cur){o.innerHTML='<div class="empty">에이전트를 선택하면<br>처리 결과보고서가 여기에 표시됩니다.</div>';$('resetBtn').disabled=true;return}
+ $('resetBtn').disabled=false;
+ if(state==='busy'){o.innerHTML='<div class="empty"><div><div class="spin"></div>'+AG[cur].name+'가 처리 중입니다…</div></div>';return}
+ if(state==='done'){o.innerHTML=report(cur);return}
+ o.innerHTML='<div class="empty">'+AG[cur].name+'가 선택되었습니다.<br>왼쪽 상자에 이미지를 놓으면 결과보고서가 나타납니다.</div>';
+}
+function steps(a){return '<div class="steps">'+a.map(function(t,i){return (i?'<span class="arr">→</span>':'')+'<div class="st">✓ '+t+'</div>'}).join('')+'</div>'}
+function report(k){
+ if(k==='remit')return '<div class="rep-h"><h3>모의 송금 처리 결과보고서</h3><span class="fake">가상 데이터</span></div>'+
+ '<table><tr><th>요청 내용</th><td>가상 수취인 ‘한빛상사’에 100,000원 송금</td></tr>'+
+ '<tr><th>처리 방식</th><td>사전에 정의한 규칙에 따라 처리</td></tr>'+
+ '<tr><th>LLM 호출</th><td><strong>없음</strong></td></tr></table>'+
+ '<div><b>처리 내역</b></div>'+steps(['권한 확인 완료','잔액 조건 충족','모의 송금 완료']);
+ return '<div class="rep-h"><h3>모의 계약서 처리 결과보고서</h3><span class="fake">가상 데이터</span></div>'+
+ '<div class="pair"><div class="box src"><b>예시 원문</b>“양 당사자는 명목금액 금 일십억 원을 기준으로 고정금리와 변동금리를 교환한다.”</div><div class="mid">→</div>'+
+ '<div class="box out"><b>추출 결과</b><div><span>상품 유형</span><strong>금리스왑</strong></div><div><span>명목금액</span><strong>1,000,000,000원</strong></div></div></div>'+
+ '<div><b>처리 내역</b></div>'+steps(['계약 문구 해석','거래 조건 추출','모의 업무 시스템 등록 완료'])+
+ '<table><tr><th>처리 방식</th><td>규칙이 전체 순서를 제어하고, 문맥 해석 단계에서만 LLM을 호출하는 흐름을 모의 재현</td></tr></table>';
+}
+function select(k){
+ if(k===cur)return;
+ clearFile();cur=k;renderCards();renderDrop();renderOut('idle');
+}
+function reset(){clearFile();renderDrop();renderOut('idle')}
+function home(){clearFile();cur=null;renderCards();renderDrop();renderOut('idle')}
+function accept(f){
+ if(!cur||!f)return;
+ if(!/^image\//.test(f.type)){alert('이미지 파일(PNG, JPG 등)을 놓아 주세요.');return}
+ clearFile();
+ url=URL.createObjectURL(f);fname=f.name;
+ var my=token,agent=cur;
+ renderDrop();renderOut('busy');
+ timer=setTimeout(function(){
+  if(my!==token||agent!==cur)return;
+  renderOut('done');
+ },500);
+}
+document.addEventListener('click',function(e){
+ var p=e.target.closest('[data-pick]');if(p)select(p.dataset.pick);
+ var n=e.target.closest('[data-nav]');if(n)select(n.dataset.nav);
+});
+$('homeBtn').onclick=home;
+$('resetBtn').onclick=reset;
+$('menuBtn').onclick=function(){$('side').classList.toggle('hide')};
+var drop=$('drop');
+drop.addEventListener('click',function(){if(cur)$('file').click()});
+drop.addEventListener('keydown',function(e){if((e.key==='Enter'||e.key===' ')&&cur){e.preventDefault();$('file').click()}});
+$('file').addEventListener('change',function(e){accept(e.target.files[0])});
+['dragenter','dragover'].forEach(function(t){drop.addEventListener(t,function(e){e.preventDefault();if(cur)drop.classList.add('over')})});
+['dragleave','drop'].forEach(function(t){drop.addEventListener(t,function(){drop.classList.remove('over')})});
+drop.addEventListener('drop',function(e){e.preventDefault();e.stopPropagation();var f=e.dataTransfer&&e.dataTransfer.files[0];accept(f)});
+window.addEventListener('dragover',function(e){e.preventDefault()});
+window.addEventListener('drop',function(e){e.preventDefault()});
+renderCards();renderDrop();renderOut('idle');
+})();
+</script>
+</body>
+</html>
